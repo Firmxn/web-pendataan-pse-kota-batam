@@ -50,10 +50,10 @@ class DashboardController extends Controller
             $data['verify_subdomain'] = SubdomainRequest::where('status', 'pending_1')->count();
             $data['verify_hosting'] = HostingRequest::where('status', 'pending_1')->count();
 
-            // Trends (Approved This Month - Global)
-            $data['new_pse'] = Pse::whereIn('status', ['pending_2', 'active'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_subdomain'] = SubdomainRequest::whereIn('status', ['pending_2', 'active'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_hosting'] = HostingRequest::whereIn('status', ['pending_2', 'active'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            // Tren (Disetujui Bulan Ini - Global); status final yang benar adalah 'approved'
+            $data['new_pse'] = Pse::whereIn('status', ['pending_2', 'approved'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_subdomain'] = SubdomainRequest::whereIn('status', ['pending_2', 'approved'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_hosting'] = HostingRequest::whereIn('status', ['pending_2', 'approved'])->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
 
             // Chart Activity
             $chartData = $this->getGlobalActivity();
@@ -67,10 +67,10 @@ class DashboardController extends Controller
             $data['verify_subdomain'] = SubdomainRequest::where('status', 'pending_2')->count();
             $data['verify_hosting'] = HostingRequest::where('status', 'pending_2')->count();
 
-            // Trends (Approved This Month - Global)
-            $data['new_pse'] = Pse::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_subdomain'] = SubdomainRequest::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_hosting'] = HostingRequest::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            // Tren (Disetujui Bulan Ini - Global); status final yang benar adalah 'approved'
+            $data['new_pse'] = Pse::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_subdomain'] = SubdomainRequest::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_hosting'] = HostingRequest::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
 
             // Chart Activity
             $chartData = $this->getGlobalActivity();
@@ -84,10 +84,10 @@ class DashboardController extends Controller
             $data['total_subdomain'] = SubdomainRequest::count();
             $data['total_hosting'] = HostingRequest::count();
 
-            // Trends (Approved This Month)
-            $data['new_pse'] = Pse::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_subdomain'] = SubdomainRequest::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
-            $data['new_hosting'] = HostingRequest::where('status', 'active')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            // Tren (Disetujui Bulan Ini); status final yang benar adalah 'approved'
+            $data['new_pse'] = Pse::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_subdomain'] = SubdomainRequest::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
+            $data['new_hosting'] = HostingRequest::where('status', 'approved')->whereMonth('updated_at', now()->month)->whereYear('updated_at', now()->year)->count();
 
             // Additional User Stats for Admin/Executive
             $data['total_users'] = User::count();
