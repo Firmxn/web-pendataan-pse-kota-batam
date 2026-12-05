@@ -100,7 +100,6 @@ class SubdomainVerification2Controller extends Controller
             // Update status subdomain request (akan diupdate lagi setelah normalisasi)
             $subdomain->update(['status' => 'approved']);
 
-            $pseSubdomain = $subdomain->pse->subdomain_name;
             $requestSubdomain = $subdomain->subdomain_name;
 
             // Normalisasi subdomain dari request menggunakan helper (Centralized logic)
@@ -109,50 +108,9 @@ class SubdomainVerification2Controller extends Controller
             // Update subdomain_name di subdomain_requests dengan format yang sudah ternormalisasi
             $subdomain->update(['subdomain_name' => $requestSubdomain]);
 
-            // Update status pse
-            if ($subdomain->request_type === 'hapus') {
-
-                // cari subdomain lain yang sudah approved untuk PSE yang sama
-                $otherApprovedSubdomains = SubdomainRequest::where('pse_id', $subdomain->pse_id)
-                    ->where('status', 'approved')
-                    ->where('id', '!=', $subdomain->id)
-                    ->orderBy('updated_at', 'desc')
-                    ->first();
-
-                if ($otherApprovedSubdomains) {
-                    // Ganti dengan subdomain approved lainnya
-                    $pse = $subdomain->pse;
-                    $pse->subdomain_name = $otherApprovedSubdomains->subdomain_name;
-                    $pse->url = null; // Reset, akan di-set manual atau tetap null
-                    $pse->save();
-                } else {
-                    // Hapus subdomain dan URL
-                    $pse = $subdomain->pse;
-                    $pse->subdomain_name = null;
-                    $pse->url = null;
-                    $pse->save();
-                }
-            } elseif (in_array($subdomain->request_type, ['baru', 'perpanjangan'])) {
-                // Selalu update subdomain PSE (mutator akan normalisasi)
-                $pse = $subdomain->pse;
-                $pse->subdomain_name = $requestSubdomain;
-
-                // Update URL jika belum ada
-                if (empty($pse->url)) {
-                    $pse->url = $pse->subdomain_url;
-                }
-
-                $pse->save();
-            } elseif ($subdomain->request_type === 'ubah') {
-                // Selalu update subdomain PSE (mutator akan normalisasi)
-                $pse = $subdomain->pse;
-                $pse->subdomain_name = $requestSubdomain;
-
-                // Update URL untuk sync dengan subdomain baru
-                $pse->url = $pse->subdomain_url;
-
-                $pse->save();
-            }
+            // Catatan: kolom pses.subdomain_name dan pses.url sudah dihapus pada migrasi
+            // 2026_04_04_000246 (struktur subdomain dipindah ke tabel subdomain_requests),
+            // sehingga tidak ada lagi pembaruan subdomain pada induk PSE di sini.
 
             // Buat history verifikasi
             VerificationHistory::create([
