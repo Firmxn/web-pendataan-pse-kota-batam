@@ -100,30 +100,7 @@ class PseController extends Controller
         $this->normalizeSubdomainInputs($request);
         $this->normalizePicPhoneInput($request);
 
-        $validatedData = $request->validate([
-            'system_name' => ['required', 'string', 'max:150', 'unique:pses,system_name', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
-            'sector' => ['required', 'string', 'in:' . implode(',', array_keys(Pse::getSectors()))],
-            'pic_name' => ['required', 'string', 'max:150', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
-            'pic_phone' => ['required', 'string', 'max:20', 'regex:/^62[0-9]{9,15}$/'],
-            'pic_email' => ['required', 'email', 'max:150'],
-            'subdomains' => ['required', 'array', 'min:1'], // Standard array from chips-input
-            'subdomains.*' => $this->subdomainValidationRules(),
-            'description' => ['nullable', 'string', 'max:3000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
-            'risk_category' => ['required', 'string', 'in:rendah,sedang,tinggi'],
-            'data_classification' => ['required', 'string', 'in:publik,internal,rahasia,sangat rahasia'],
-            'private_data_info' => ['nullable', 'string', 'max:2000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
-            'storage_location' => ['required', 'string', 'in:' . implode(',', array_keys(Pse::getStorageLocations()))],
-
-            // Validasi Kondisional Hosting
-            'hosting_request_type' => ['required_if:storage_location,aplikasi', 'string', 'in:' . implode(',', array_keys(HostingRequest::getRequestTypes()))],
-            'hosting_type' => ['required_if:storage_location,aplikasi', 'string', 'in:' . implode(',', array_keys(HostingRequest::getHostingTypes()))],
-            'cpu_cores' => ['required_if:storage_location,aplikasi', 'integer', 'in:' . implode(',', HostingRequest::getCpuCores())],
-            'ram_capacity' => ['required_if:storage_location,aplikasi', 'integer', 'in:' . implode(',', HostingRequest::getRamCapacities())],
-            'storage_capacity' => ['required_if:storage_location,aplikasi', 'integer', 'in:' . implode(',', HostingRequest::getStorageCapacities())],
-            'bandwidth_capacity' => ['required_if:storage_location,aplikasi', 'integer', 'in:' . implode(',', HostingRequest::getBandwidthCapacities())],
-            'hosting_notes' => ['nullable', 'string', 'max:2000'],
-            'surat_subdomain' => ['nullable', 'file', 'mimes:pdf', 'max:5120'], // Boleh kosong saat create, diwajibkan saat submit (Single Flow)
-        ], [
+        $validatedData = $request->validate($this->pseValidationRules(), [
             'pic_phone.regex' => 'Format nomor telepon PIC harus berupa nomor telepon valid yang diawali dengan kode negara 62 (contoh: 628123456789 atau 08123456789).',
         ]);
 
@@ -166,6 +143,7 @@ class PseController extends Controller
         // Subdomains dikirim sebagai array dari hidden inputs via template x-for
         $subdomains = $validatedData['subdomains'];
         $subdomainPath = null;
+        $descriptiveName = null;
 
         // Handle upload surat permohonan subdomain (Satu surat untuk semua subdomain)
         if ($request->hasFile('surat_subdomain')) {
@@ -285,31 +263,7 @@ class PseController extends Controller
         $this->normalizeSubdomainInputs($request);
         $this->normalizePicPhoneInput($request);
 
-        $validatedData = $request->validate([
-            'system_name' => ['required', 'string', 'max:150', 'unique:pses,system_name,' . $pse->id, 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
-            'sector' => ['required', 'string', 'in:' . implode(',', array_keys(Pse::getSectors()))],
-            'pic_name' => ['required', 'string', 'max:150', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
-            'pic_phone' => ['required', 'string', 'max:20', 'regex:/^62[0-9]{9,15}$/'],
-            'pic_email' => ['required', 'email', 'max:150'],
-            'subdomains' => ['required', 'array', 'min:1'], // Standard array from chips-input
-            'subdomains.*' => $this->subdomainValidationRules(),
-            'description' => ['nullable', 'string', 'max:3000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
-            'risk_category' => ['required', 'string', 'in:rendah,sedang,tinggi'],
-            'data_classification' => ['required', 'string', 'in:publik,internal,rahasia,sangat rahasia'],
-            'private_data_info' => ['nullable', 'string', 'max:2000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
-            'storage_location' => ['required', 'string', 'in:' . implode(',', array_keys(\App\Models\Pse::getStorageLocations()))],
-
-            // Validasi Hosting (Hanya jika storage_location == 'aplikasi')
-            'hosting_request_type' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', array_keys(HostingRequest::getRequestTypes()))],
-            'hosting_type' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', array_keys(HostingRequest::getHostingTypes()))],
-            'cpu_cores' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getCpuCores())],
-            'ram_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getRamCapacities())],
-            'storage_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getStorageCapacities())],
-            'bandwidth_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getBandwidthCapacities())],
-            'hosting_notes' => ['nullable', 'string', 'max:2000'],
-            'surat_permohonan' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
-            'surat_subdomain' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
-        ], [
+        $validatedData = $request->validate($this->pseValidationRules($pse->id), [
             'pic_phone.regex' => 'Format nomor telepon PIC harus berupa nomor telepon valid yang diawali dengan kode negara 62 (contoh: 628123456789 atau 08123456789).',
         ]);
 
@@ -630,6 +584,40 @@ class PseController extends Controller
             ->all();
 
         $request->merge(['subdomains' => $subdomains]);
+    }
+
+    /**
+     * Mengembalikan aturan validasi bersama untuk proses simpan dan perbarui PSE.
+     */
+    private function pseValidationRules(?int $pseId = null): array
+    {
+        $uniqueSystemName = $pseId ? 'unique:pses,system_name,' . $pseId : 'unique:pses,system_name';
+
+        return [
+            'system_name' => ['required', 'string', 'max:150', $uniqueSystemName, 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
+            'sector' => ['required', 'string', 'in:' . implode(',', array_keys(Pse::getSectors()))],
+            'pic_name' => ['required', 'string', 'max:150', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)]+$/u'],
+            'pic_phone' => ['required', 'string', 'max:20', 'regex:/^62[0-9]{9,15}$/'],
+            'pic_email' => ['required', 'email', 'max:150'],
+            'subdomains' => ['required', 'array', 'min:1'], // Standard array from chips-input
+            'subdomains.*' => $this->subdomainValidationRules(),
+            'description' => ['nullable', 'string', 'max:3000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
+            'risk_category' => ['required', 'string', 'in:rendah,sedang,tinggi'],
+            'data_classification' => ['required', 'string', 'in:publik,internal,rahasia,sangat rahasia'],
+            'private_data_info' => ['nullable', 'string', 'max:2000', 'regex:/^[\p{L}\p{N}\s\-\.,\/\(\)\n\r:]+$/u'],
+            'storage_location' => ['required', 'string', 'in:' . implode(',', array_keys(Pse::getStorageLocations()))],
+
+            // Validasi Hosting (Hanya jika storage_location == 'aplikasi')
+            'hosting_request_type' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', array_keys(HostingRequest::getRequestTypes()))],
+            'hosting_type' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', array_keys(HostingRequest::getHostingTypes()))],
+            'cpu_cores' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getCpuCores())],
+            'ram_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getRamCapacities())],
+            'storage_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getStorageCapacities())],
+            'bandwidth_capacity' => ['required_if:storage_location,aplikasi', 'nullable', 'string', 'in:' . implode(',', HostingRequest::getBandwidthCapacities())],
+            'hosting_notes' => ['nullable', 'string', 'max:2000'],
+            'surat_permohonan' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'surat_subdomain' => ['nullable', 'file', 'mimes:pdf', 'max:5120'], // Boleh kosong saat create, diwajibkan saat submit (Single Flow)
+        ];
     }
 
     private function subdomainValidationRules(): array
